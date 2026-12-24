@@ -4,7 +4,7 @@ Orchestrates the four roles (capsule/m2s_k8s/roles.py) over six sequential
 tasks (tasks.py) with file-handover artifacts, replacing the CrewAI-era
 capsule/M2S/src/main.py for the K8s target.  The LLM is behind the
 ``LLMClient.chat(messages) -> str`` interface (capsule/m2s_k8s/llm.py):
-FakeLLM for offline/CI runs, ArkLLM for the real Ark base -- swapping in
+FakeLLM for offline/CI runs, OpenAILLM for the real OpenAI API -- swapping in
 CrewAI later means re-implementing this file's task loop on top of a Crew,
 not changing the tools, roles or contracts.
 
@@ -53,7 +53,7 @@ import yaml
 from capsule.agent_tools.k8s_render_tool import K8sRenderTool, load_manifest, validate_blueprint
 from capsule.agent_tools.kube_validate_tool import KubeValidateTool
 from capsule.m2s_k8s.expert_baseline import compare_expected_vs_render, derive_expected
-from capsule.m2s_k8s.llm import CONFIG_GUIDANCE, ArkLLM, FakeLLM, LLMClient
+from capsule.m2s_k8s.llm import CONFIG_GUIDANCE, OpenAILLM, FakeLLM, LLMClient
 from capsule.m2s_k8s.roles import ROLES
 from capsule.m2s_k8s.tasks import TASKS, task_marker
 
@@ -678,16 +678,16 @@ def _finalize_report(report: Dict[str, Any], out_dir: Path, elapsed_s: float) ->
 def _check_llm() -> int:
     """Connectivity probe: env presence + a tokenless GET /models (never a
     chat completion).  Real keys are provisioned by the parent session."""
-    status = ArkLLM.env_status()
-    print("[check-llm] Ark environment probe (no chat completion is sent)")
+    status = OpenAILLM.env_status()
+    print("[check-llm] OpenAI environment probe (no chat completion is sent)")
     for name, info in status.items():
-        if name == "ARK_API_KEY":
+        if name == "OPENAI_API_KEY":
             print(f"  {name}: {'SET' if info['set'] else 'NOT SET'} ({info['hint']})")
-        elif name == "ARK_BASE_URL":
-            print(f"  {name}: {'custom: ' + str(os.getenv('ARK_BASE_URL')) if info['set'] else 'default ' + info['default']}")
+        elif name == "OPENAI_BASE_URL":
+            print(f"  {name}: {'custom: ' + str(os.getenv('OPENAI_BASE_URL')) if info['set'] else 'default ' + info['default']}")
         else:
             print(f"  {name}: {'SET' if info['set'] else 'NOT SET'}")
-    client = ArkLLM()
+    client = OpenAILLM()
     missing = client.missing_config()
     if missing:
         print(f"\n[check-llm] MISSING: {', '.join(missing)}")
@@ -707,7 +707,7 @@ def _check_llm() -> int:
         print(f"\n[check-llm] GET {url} -> HTTP {exc.code} ({exc.reason})")
         if exc.code in (401, 403):
             print("[check-llm] The endpoint answered but REJECTED the key -- "
-                  "regenerate the dedicated ARK_API_KEY via arkcli.")
+                  "check OPENAI_API_KEY and the OpenAI-compatible endpoint.")
         return 1
     except urllib.error.URLError as exc:
         print(f"\n[check-llm] GET {url} failed: {exc.reason}")
@@ -724,7 +724,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--fake-llm", action="store_true",
                         help="run offline with canned responses (resnet50 golden path)")
     parser.add_argument("--check-llm", action="store_true",
-                        help="probe ARK_* configuration and endpoint, then exit")
+                        help="probe OPENAI_* configuration and endpoint, then exit")
     parser.add_argument("--generated-at", default=None,
                         help="ISO-8601 UTC stamp pinned into renders/report")
     parser.add_argument("--no-kubeconform", action="store_true",
@@ -742,10 +742,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         manifest = load_manifest(args.manifest)
         llm: LLMClient = FakeLLM(build_fake_responses(manifest, args.generated_at))
     else:
-        llm = ArkLLM()
+        llm = OpenAILLM()
         missing = llm.missing_config()
         if missing:
-            print(f"[runner] Ark not configured: missing {', '.join(missing)}")
+            print(f"[runner] OpenAI not configured: missing {', '.join(missing)}")
             print(CONFIG_GUIDANCE)
             print("\n[runner] For an offline run use --fake-llm.")
             return 2

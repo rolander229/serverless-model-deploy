@@ -9,17 +9,16 @@ Two implementations:
   * FakeLLM  -- canned responses keyed by the task marker the runner embeds
                 in every user message (``# m2s-k8s task: <id> ...``).  Lets
                 the whole pipeline run offline in tests / CI.
-  * ArkLLM   -- OpenAI-compatible chat-completions client for the Volc Ark
-                endpoint.  Configuration comes EXCLUSIVELY from environment
-                variables -- no key is ever hardcoded:
+  * OpenAILLM -- OpenAI-compatible chat-completions client.  Configuration
+                comes EXCLUSIVELY from environment variables -- no key is
+                ever hardcoded:
 
-                    ARK_API_KEY     bearer token (parent session provisions
-                                    it via arkcli; never commit it)
-                    ARK_BASE_URL    default https://ark.cn-beijing.volces.com/api/v3
-                    ARK_MODEL       model id or endpoint id (ep-...)
-                    ARK_TIMEOUT_S   optional, default 120
+                    OPENAI_API_KEY     bearer token (never commit it)
+                    OPENAI_BASE_URL    default https://api.openai.com/v1
+                    OPENAI_MODEL       model name (e.g. gpt-4o-mini)
+                    OPENAI_TIMEOUT_S   optional, default 120
 
-ArkLLM uses only urllib (stdlib): the venv has no `openai`/`requests` need
+OpenAILLM uses only urllib (stdlib): the venv has no `openai`/`requests` need
 and installing into the torch-pinned venv is a risk we deliberately avoid.
 """
 
@@ -33,7 +32,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
 
-ARK_BASE_URL_DEFAULT = "https://ark.cn-beijing.volces.com/api/v3"
+OPENAI_BASE_URL_DEFAULT = "https://api.openai.com/v1"
 TASK_MARKER_RE = re.compile(r"#\s*m2s-k8s task:\s*([A-Za-z0-9_]+)")
 
 Msg = Dict[str, str]
@@ -86,41 +85,41 @@ class FakeLLM(LLMClient):
                 "canned_tasks": sorted(self.responses)}
 
 
-class ArkLLM(LLMClient):
-    """OpenAI-compatible client for the Ark endpoint (env-configured)."""
+class OpenAILLM(LLMClient):
+    """OpenAI-compatible client (env-configured; defaults to OpenAI)."""
 
     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None,
                  model: Optional[str] = None, timeout_s: Optional[float] = None,
                  max_retries: int = 3):
-        self.api_key = (api_key or os.getenv("ARK_API_KEY") or "").strip()
-        self.base_url = (base_url or os.getenv("ARK_BASE_URL") or ARK_BASE_URL_DEFAULT).rstrip("/")
-        self.model = (model or os.getenv("ARK_MODEL") or "").strip()
+        self.api_key = (api_key or os.getenv("OPENAI_API_KEY") or "").strip()
+        self.base_url = (base_url or os.getenv("OPENAI_BASE_URL") or OPENAI_BASE_URL_DEFAULT).rstrip("/")
+        self.model = (model or os.getenv("OPENAI_MODEL") or "").strip()
         self.timeout_s = float(timeout_s if timeout_s is not None
-                               else os.getenv("ARK_TIMEOUT_S", "120"))
+                               else os.getenv("OPENAI_TIMEOUT_S", "120"))
         self.max_retries = max_retries
         self.calls: List[Dict[str, Any]] = []
 
     # -- introspection -----------------------------------------------------
     @staticmethod
     def env_status() -> Dict[str, Any]:
-        key = (os.getenv("ARK_API_KEY") or "").strip()
+        key = (os.getenv("OPENAI_API_KEY") or "").strip()
         return {
-            "ARK_API_KEY": {"set": bool(key), "hint": _key_hint(key)},
-            "ARK_BASE_URL": {"set": bool(os.getenv("ARK_BASE_URL")),
-                             "default": ARK_BASE_URL_DEFAULT},
-            "ARK_MODEL": {"set": bool((os.getenv("ARK_MODEL") or "").strip())},
+            "OPENAI_API_KEY": {"set": bool(key), "hint": _key_hint(key)},
+            "OPENAI_BASE_URL": {"set": bool(os.getenv("OPENAI_BASE_URL")),
+                                "default": OPENAI_BASE_URL_DEFAULT},
+            "OPENAI_MODEL": {"set": bool((os.getenv("OPENAI_MODEL") or "").strip())},
         }
 
     def missing_config(self) -> List[str]:
         missing = []
         if not self.api_key:
-            missing.append("ARK_API_KEY")
+            missing.append("OPENAI_API_KEY")
         if not self.model:
-            missing.append("ARK_MODEL")
+            missing.append("OPENAI_MODEL")
         return missing
 
     def describe(self) -> Dict[str, Any]:
-        return {"kind": "ArkLLM", "model": self.model or None,
+        return {"kind": "OpenAILLM", "model": self.model or None,
                 "base_url": self.base_url,
                 "api_key_set": bool(self.api_key),
                 "timeout_s": self.timeout_s}
@@ -130,7 +129,7 @@ class ArkLLM(LLMClient):
              max_tokens: Optional[int] = None) -> str:
         if self.missing_config():
             raise LLMError(
-                "ArkLLM is not configured: missing "
+                "OpenAILLM is not configured: missing "
                 f"{', '.join(self.missing_config())}. {CONFIG_GUIDANCE}"
             )
         payload: Dict[str, Any] = {
@@ -161,7 +160,7 @@ class ArkLLM(LLMClient):
                 content = (((body or {}).get("choices") or [{}])[0]
                            .get("message", {}).get("content"))
                 if content is None:
-                    raise LLMError(f"ArkLLM: no message content in response: "
+                    raise LLMError(f"OpenAILLM: no message content in response: "
                                    f"{json.dumps(body)[:400]}")
                 return content
             except urllib.error.HTTPError as exc:
@@ -171,19 +170,19 @@ class ArkLLM(LLMClient):
                 except Exception:  # noqa: BLE001 -- best-effort error detail
                     pass
                 last_error = LLMError(
-                    f"ArkLLM HTTP {exc.code} from {url}: {detail or exc.reason}"
+                    f"OpenAILLM HTTP {exc.code} from {url}: {detail or exc.reason}"
                 )
                 if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
                     time.sleep(min(2 ** attempt, 30))
                     continue
                 raise last_error from exc
             except urllib.error.URLError as exc:
-                last_error = LLMError(f"ArkLLM cannot reach {url}: {exc.reason}")
+                last_error = LLMError(f"OpenAILLM cannot reach {url}: {exc.reason}")
                 if attempt < self.max_retries:
                     time.sleep(min(2 ** attempt, 30))
                     continue
                 raise last_error from exc
-        raise last_error or LLMError("ArkLLM failed for an unknown reason")
+        raise last_error or LLMError("OpenAILLM failed for an unknown reason")
 
 
 def _key_hint(key: str) -> str:
@@ -192,19 +191,17 @@ def _key_hint(key: str) -> str:
     return f"set ({len(key)} chars, starts {key[:4]}...)"
 
 
-CONFIG_GUIDANCE = """How to configure the Ark LLM base (no key is hardcoded anywhere):
-  1. Generate a DEDICATED API key with arkcli (do not reuse a personal key):
-       arkcli auth apikey create --name mopar-m2s   (or your arkcli's equivalent)
-  2. Export the three variables before running the pipeline:
-       export ARK_API_KEY="<the generated key>"
-       export ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/v3"
-       export ARK_MODEL="<model id or ep-... endpoint id>"
-     The target host must be able to reach the public endpoint; keep the key out of git
-     (env-only, or a git-ignored .env sourced by your shell).
+CONFIG_GUIDANCE = """How to configure the OpenAI LLM (no key is hardcoded anywhere):
+  1. Prepare an OpenAI API key (or an OpenAI-compatible endpoint key).
+  2. Export the variables before running the pipeline:
+       export OPENAI_API_KEY="<your api key>"
+       export OPENAI_BASE_URL="https://api.openai.com/v1"
+       export OPENAI_MODEL="<model name>"
+     Keep the key out of git (env-only, or a git-ignored .env sourced by your shell).
   3. Verify connectivity without consuming tokens:
        python -m capsule.m2s_k8s.runner --check-llm
   4. Run the pipeline for real:
        python -m capsule.m2s_k8s.runner --manifest <slice_manifest.json> \
-           --out runs/m2s_ark_run --generated-at 2026-11-03T00:00:00Z
-     Model guidance: thinking-class model for Architect/Validator, code-class
-     (e.g. a DeepSeek coder endpoint) for Developer; keep FakeLLM for CI."""
+           --out runs/m2s_openai_run --generated-at 2026-11-03T00:00:00Z
+     Model guidance: choose a capable model for Architect/Validator, and a
+     code-oriented model for Developer; keep FakeLLM for CI."""

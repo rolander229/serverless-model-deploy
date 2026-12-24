@@ -32,31 +32,30 @@ python -m capsule.m2s_k8s.runner --check-llm
 
 退出码：0 通过；1 跑通但校验/签核未过；2 被拦截（坏 manifest、角色违规、工具拒绝）。
 
-## Ark LLM 底座配置（M2'-4）
+## OpenAI LLM 底座配置（M2'-4）
 
 **不 hardcode 任何 key**——全部走环境变量：
 
 | 变量 | 说明 |
 |---|---|
-| `ARK_API_KEY` | Bearer token。由父会话用 `arkcli` 生成**专用** key（勿复用个人主 key），导出到目标主机 shell 或 git-ignore 的 .env |
-| `ARK_BASE_URL` | 默认 `https://ark.cn-beijing.volces.com/api/v3`（目标主机需可访问公网） |
-| `ARK_MODEL` | 模型 id 或接入点 id（`ep-...`） |
-| `ARK_TIMEOUT_S` | 可选，默认 120 |
-
-建模建议（总纲 §4）：Architect/Validator 用思考型；Developer 用代码型（DeepSeek-V3，
-后续自建 Qwen2.5-Coder 做 RQ2 消融）。
+| `OPENAI_API_KEY` | OpenAI API Key（勿入库） |
+| `OPENAI_BASE_URL` | 默认 `https://api.openai.com/v1`；也支持 OpenAI-compatible endpoint |
+| `OPENAI_MODEL` | 模型名（如 `gpt-4o-mini`） |
+| `OPENAI_TIMEOUT_S` | 可选，默认 120 |
 
 真实运行：
 
 ```bash
-export ARK_API_KEY=...   # arkcli 生成，勿入库
+export OPENAI_API_KEY="<your-api-key>"
+export OPENAI_BASE_URL="https://api.openai.com/v1"   # 可选
+export OPENAI_MODEL="<model-name>"
 python -m capsule.m2s_k8s.runner \
-    --manifest <slice_manifest.json> --out runs/m2s_ark_run \
+    --manifest <slice_manifest.json> --out runs/m2s_openai_run \
     --generated-at $(date -u +%Y-%m-%dT%H:%M:%SZ)
 ```
 
 实现只依赖标准库 `urllib`（不引入 openai SDK，避免污染 torch 钉住的 venv）；
-429/5xx 指数退避重试 ≤3 次。
+429/5xx 指数退避重试 ≤3 次。连通性自测：`python -m capsule.m2s_k8s.runner --check-llm`。
 
 ## 工具层（capsule/agent_tools/，无 LLM）
 

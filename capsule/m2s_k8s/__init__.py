@@ -4,7 +4,7 @@ Modules:
   roles            four K8s-era role definitions (system prompts + schemas)
   tasks            six sequential tasks binding roles to tools/artifacts
   expert_baseline  independent expert derivation (scoring reference)
-  llm              LLMClient / FakeLLM / ArkLLM (env-configured, no hardcoded keys)
+  llm              LLMClient / FakeLLM / OpenAILLM (env-configured, no hardcoded keys)
   fake_responses   canned responses for offline pipeline runs
   runner           sequential pipeline -> k8s_migrated/ contract
 
@@ -14,14 +14,14 @@ CLI:
 """
 
 from capsule.m2s_k8s.expert_baseline import compare_expected_vs_render, derive_expected
-from capsule.m2s_k8s.llm import ArkLLM, FakeLLM, LLMClient, LLMError
+from capsule.m2s_k8s.llm import OpenAILLM, FakeLLM, LLMClient, LLMError
 
 # NOTE: capsule.m2s_k8s.runner is intentionally NOT imported here so that
 # `python -m capsule.m2s_k8s.runner` does not double-import itself.
 # Use `from capsule.m2s_k8s.runner import run, PipelineError, OverlayError`.
 
 __all__ = [
-    "ArkLLM",
+    "OpenAILLM",
     "FakeLLM",
     "LLMClient",
     "LLMError",
