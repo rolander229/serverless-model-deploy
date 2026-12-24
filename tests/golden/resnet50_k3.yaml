@@ -1,0 +1,615 @@
+# file: 10-pvc-activations.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mopar-activations
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/role: activations
+spec:
+  accessModes:
+  - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
+# file: 11-pvc-weights.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mopar-weights
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/role: weights
+spec:
+  accessModes:
+  - ReadOnlyMany
+  resources:
+    requests:
+      storage: 20Gi
+# file: 20-plan-meta-configmap.yaml
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mopar-plan-meta
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+data:
+  model_key: resnet50
+  slices_count: '3'
+  lambda_mb_per_vcpu: '1769'
+  anchor_name: aws-lambda-1769
+  torch_base_mi: '600'
+  headroom: '1.3'
+  manifest_sha256: d94fe89e494042bc78eb14c4e6afe9ec53b8afa004d9fbe557278ef98e985ae2
+  generated_at: '2026-11-02T00:00:00Z'
+  plan_source: dp_solve
+  gpu: not-required
+# file: 21-plan-configmap.yaml
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mopar-plan
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+data:
+  resnet50_manifest.json: "{\n  \"expanded_parts\": [\n    [\n      \"conv1\",\n      \"bn1\",\n      \"relu\",\n      \"\
+    maxpool\",\n      \"layer1.0.conv1\",\n      \"layer1.0.bn1\",\n      \"layer1.0.relu\",\n      \"layer1.0.conv2\",\n\
+    \      \"layer1.0.bn2\",\n      \"layer1.0.relu#1\",\n      \"layer1.0.conv3\",\n      \"layer1.0.bn3\",\n      \"layer1.0.downsample.0\"\
+    ,\n      \"layer1.0.downsample.1\",\n      \"layer1.0.relu#2\",\n      \"layer1.1.conv1\",\n      \"layer1.1.bn1\",\n\
+    \      \"layer1.1.relu\",\n      \"layer1.1.conv2\",\n      \"layer1.1.bn2\",\n      \"layer1.1.relu#1\",\n      \"layer1.1.conv3\"\
+    ,\n      \"layer1.1.bn3\",\n      \"layer1.1.relu#2\",\n      \"layer1.2.conv1\",\n      \"layer1.2.bn1\",\n      \"layer1.2.relu\"\
+    ,\n      \"layer1.2.conv2\",\n      \"layer1.2.bn2\",\n      \"layer1.2.relu#1\",\n      \"layer1.2.conv3\",\n      \"\
+    layer1.2.bn3\",\n      \"layer1.2.relu#2\",\n      \"layer2.0.conv1\",\n      \"layer2.0.bn1\",\n      \"layer2.0.relu\"\
+    ,\n      \"layer2.0.conv2\",\n      \"layer2.0.bn2\",\n      \"layer2.0.relu#1\",\n      \"layer2.0.conv3\",\n      \"\
+    layer2.0.bn3\",\n      \"layer2.0.downsample.0\",\n      \"layer2.0.downsample.1\",\n      \"layer2.0.relu#2\",\n    \
+    \  \"layer2.1.conv1\",\n      \"layer2.1.bn1\",\n      \"layer2.1.relu\",\n      \"layer2.1.conv2\",\n      \"layer2.1.bn2\"\
+    ,\n      \"layer2.1.relu#1\",\n      \"layer2.1.conv3\",\n      \"layer2.1.bn3\",\n      \"layer2.1.relu#2\",\n      \"\
+    layer2.2.conv1\",\n      \"layer2.2.bn1\",\n      \"layer2.2.relu\",\n      \"layer2.2.conv2\",\n      \"layer2.2.bn2\"\
+    ,\n      \"layer2.2.relu#1\",\n      \"layer2.2.conv3\",\n      \"layer2.2.bn3\",\n      \"layer2.2.relu#2\",\n      \"\
+    layer2.3.conv1\",\n      \"layer2.3.bn1\",\n      \"layer2.3.relu\",\n      \"layer2.3.conv2\",\n      \"layer2.3.bn2\"\
+    ,\n      \"layer2.3.relu#1\",\n      \"layer2.3.conv3\",\n      \"layer2.3.bn3\",\n      \"layer2.3.relu#2\",\n      \"\
+    layer3.0.conv1\",\n      \"layer3.0.bn1\",\n      \"layer3.0.relu\",\n      \"layer3.0.conv2\",\n      \"layer3.0.bn2\"\
+    ,\n      \"layer3.0.relu#1\",\n      \"layer3.0.conv3\",\n      \"layer3.0.bn3\",\n      \"layer3.0.downsample.0\",\n\
+    \      \"layer3.0.downsample.1\",\n      \"layer3.0.relu#2\",\n      \"layer3.1.conv1\",\n      \"layer3.1.bn1\",\n  \
+    \    \"layer3.1.relu\",\n      \"layer3.1.conv2\",\n      \"layer3.1.bn2\",\n      \"layer3.1.relu#1\",\n      \"layer3.1.conv3\"\
+    ,\n      \"layer3.1.bn3\",\n      \"layer3.1.relu#2\",\n      \"layer3.2.conv1\",\n      \"layer3.2.bn1\",\n      \"layer3.2.relu\"\
+    ,\n      \"layer3.2.conv2\",\n      \"layer3.2.bn2\",\n      \"layer3.2.relu#1\",\n      \"layer3.2.conv3\",\n      \"\
+    layer3.2.bn3\",\n      \"layer3.2.relu#2\",\n      \"layer3.3.conv1\",\n      \"layer3.3.bn1\",\n      \"layer3.3.relu\"\
+    ,\n      \"layer3.3.conv2\",\n      \"layer3.3.bn2\",\n      \"layer3.3.relu#1\",\n      \"layer3.3.conv3\",\n      \"\
+    layer3.3.bn3\",\n      \"layer3.3.relu#2\",\n      \"layer3.4.conv1\",\n      \"layer3.4.bn1\",\n      \"layer3.4.relu\"\
+    ,\n      \"layer3.4.conv2\",\n      \"layer3.4.bn2\",\n      \"layer3.4.relu#1\",\n      \"layer3.4.conv3\",\n      \"\
+    layer3.4.bn3\",\n      \"layer3.4.relu#2\",\n      \"layer3.5.conv1\",\n      \"layer3.5.bn1\",\n      \"layer3.5.relu\"\
+    ,\n      \"layer3.5.conv2\",\n      \"layer3.5.bn2\",\n      \"layer3.5.relu#1\",\n      \"layer3.5.conv3\",\n      \"\
+    layer3.5.bn3\",\n      \"layer3.5.relu#2\",\n      \"layer4.0.conv1\",\n      \"layer4.0.bn1\",\n      \"layer4.0.relu\"\
+    ,\n      \"layer4.0.conv2\",\n      \"layer4.0.bn2\",\n      \"layer4.0.relu#1\",\n      \"layer4.0.conv3\",\n      \"\
+    layer4.0.bn3\",\n      \"layer4.0.downsample.0\",\n      \"layer4.0.downsample.1\"\n    ],\n    [\n      \"layer4.0.relu#2\"\
+    ,\n      \"layer4.1.conv1\",\n      \"layer4.1.bn1\",\n      \"layer4.1.relu\",\n      \"layer4.1.conv2\",\n      \"layer4.1.bn2\"\
+    ,\n      \"layer4.1.relu#1\",\n      \"layer4.1.conv3\",\n      \"layer4.1.bn3\",\n      \"layer4.1.relu#2\",\n      \"\
+    layer4.2.conv1\",\n      \"layer4.2.bn1\",\n      \"layer4.2.relu\",\n      \"layer4.2.conv2\",\n      \"layer4.2.bn2\"\
+    ,\n      \"layer4.2.relu#1\",\n      \"layer4.2.conv3\",\n      \"layer4.2.bn3\",\n      \"layer4.2.relu#2\"\n    ],\n\
+    \    [\n      \"avgpool\",\n      \"fc\"\n    ]\n  ],\n  \"max_tensor_diff\": 0.0,\n  \"model_key\": \"resnet50\",\n \
+    \ \"plan_source\": \"dp_solve\",\n  \"slices\": [\n    {\n      \"alloc_mb\": 128.0,\n      \"footprint_mb\": 55.63,\n\
+    \      \"inbound_peers\": [],\n      \"layers\": [\n        \"conv1\",\n        \"bn1\",\n        \"relu\",\n        \"\
+    maxpool\",\n        \"layer1.0.conv1\",\n        \"layer1.0.bn1\",\n        \"layer1.0.relu\",\n        \"layer1.0.conv2\"\
+    ,\n        \"layer1.0.bn2\",\n        \"layer1.0.relu#1\",\n        \"layer1.0.conv3\",\n        \"layer1.0.bn3\",\n \
+    \       \"layer1.0.downsample.0\",\n        \"layer1.0.downsample.1\",\n        \"layer1.0.relu#2\",\n        \"layer1.1.conv1\"\
+    ,\n        \"layer1.1.bn1\",\n        \"layer1.1.relu\",\n        \"layer1.1.conv2\",\n        \"layer1.1.bn2\",\n   \
+    \     \"layer1.1.relu#1\",\n        \"layer1.1.conv3\",\n        \"layer1.1.bn3\",\n        \"layer1.1.relu#2\",\n   \
+    \     \"layer1.2.conv1\",\n        \"layer1.2.bn1\",\n        \"layer1.2.relu\",\n        \"layer1.2.conv2\",\n      \
+    \  \"layer1.2.bn2\",\n        \"layer1.2.relu#1\",\n        \"layer1.2.conv3\",\n        \"layer1.2.bn3\",\n        \"\
+    layer1.2.relu#2\",\n        \"layer2.0.conv1\",\n        \"layer2.0.bn1\",\n        \"layer2.0.relu\",\n        \"layer2.0.conv2\"\
+    ,\n        \"layer2.0.bn2\",\n        \"layer2.0.relu#1\",\n        \"layer2.0.conv3\",\n        \"layer2.0.bn3\",\n \
+    \       \"layer2.0.downsample.0\",\n        \"layer2.0.downsample.1\",\n        \"layer2.0.relu#2\",\n        \"layer2.1.conv1\"\
+    ,\n        \"layer2.1.bn1\",\n        \"layer2.1.relu\",\n        \"layer2.1.conv2\",\n        \"layer2.1.bn2\",\n   \
+    \     \"layer2.1.relu#1\",\n        \"layer2.1.conv3\",\n        \"layer2.1.bn3\",\n        \"layer2.1.relu#2\",\n   \
+    \     \"layer2.2.conv1\",\n        \"layer2.2.bn1\",\n        \"layer2.2.relu\",\n        \"layer2.2.conv2\",\n      \
+    \  \"layer2.2.bn2\",\n        \"layer2.2.relu#1\",\n        \"layer2.2.conv3\",\n        \"layer2.2.bn3\",\n        \"\
+    layer2.2.relu#2\",\n        \"layer2.3.conv1\",\n        \"layer2.3.bn1\",\n        \"layer2.3.relu\",\n        \"layer2.3.conv2\"\
+    ,\n        \"layer2.3.bn2\",\n        \"layer2.3.relu#1\",\n        \"layer2.3.conv3\",\n        \"layer2.3.bn3\",\n \
+    \       \"layer2.3.relu#2\",\n        \"layer3.0.conv1\",\n        \"layer3.0.bn1\",\n        \"layer3.0.relu\",\n   \
+    \     \"layer3.0.conv2\",\n        \"layer3.0.bn2\",\n        \"layer3.0.relu#1\",\n        \"layer3.0.conv3\",\n    \
+    \    \"layer3.0.bn3\",\n        \"layer3.0.downsample.0\",\n        \"layer3.0.downsample.1\",\n        \"layer3.0.relu#2\"\
+    ,\n        \"layer3.1.conv1\",\n        \"layer3.1.bn1\",\n        \"layer3.1.relu\",\n        \"layer3.1.conv2\",\n \
+    \       \"layer3.1.bn2\",\n        \"layer3.1.relu#1\",\n        \"layer3.1.conv3\",\n        \"layer3.1.bn3\",\n    \
+    \    \"layer3.1.relu#2\",\n        \"layer3.2.conv1\",\n        \"layer3.2.bn1\",\n        \"layer3.2.relu\",\n      \
+    \  \"layer3.2.conv2\",\n        \"layer3.2.bn2\",\n        \"layer3.2.relu#1\",\n        \"layer3.2.conv3\",\n       \
+    \ \"layer3.2.bn3\",\n        \"layer3.2.relu#2\",\n        \"layer3.3.conv1\",\n        \"layer3.3.bn1\",\n        \"\
+    layer3.3.relu\",\n        \"layer3.3.conv2\",\n        \"layer3.3.bn2\",\n        \"layer3.3.relu#1\",\n        \"layer3.3.conv3\"\
+    ,\n        \"layer3.3.bn3\",\n        \"layer3.3.relu#2\",\n        \"layer3.4.conv1\",\n        \"layer3.4.bn1\",\n \
+    \       \"layer3.4.relu\",\n        \"layer3.4.conv2\",\n        \"layer3.4.bn2\",\n        \"layer3.4.relu#1\",\n   \
+    \     \"layer3.4.conv3\",\n        \"layer3.4.bn3\",\n        \"layer3.4.relu#2\",\n        \"layer3.5.conv1\",\n    \
+    \    \"layer3.5.bn1\",\n        \"layer3.5.relu\",\n        \"layer3.5.conv2\",\n        \"layer3.5.bn2\",\n        \"\
+    layer3.5.relu#1\",\n        \"layer3.5.conv3\",\n        \"layer3.5.bn3\",\n        \"layer3.5.relu#2\",\n        \"layer4.0.conv1\"\
+    ,\n        \"layer4.0.bn1\",\n        \"layer4.0.relu\",\n        \"layer4.0.conv2\",\n        \"layer4.0.bn2\",\n   \
+    \     \"layer4.0.relu#1\",\n        \"layer4.0.conv3\",\n        \"layer4.0.bn3\",\n        \"layer4.0.downsample.0\"\
+    ,\n        \"layer4.0.downsample.1\"\n      ],\n      \"layers_count\": 137,\n      \"method\": \"POST\",\n      \"name\"\
+    : \"resnet50_slice_0\",\n      \"outbound_peers\": [\n        1\n      ],\n      \"path\": \"/predict\",\n      \"slice_id\"\
+    : 0,\n      \"steps_count\": 335,\n      \"trigger_type\": \"api_gateway\",\n      \"type\": \"orchestrator\"\n    },\n\
+    \    {\n      \"alloc_mb\": 128.0,\n      \"footprint_mb\": 34.05,\n      \"inbound_peers\": [\n        0\n      ],\n\
+    \      \"layers\": [\n        \"layer4.0.relu#2\",\n        \"layer4.1.conv1\",\n        \"layer4.1.bn1\",\n        \"\
+    layer4.1.relu\",\n        \"layer4.1.conv2\",\n        \"layer4.1.bn2\",\n        \"layer4.1.relu#1\",\n        \"layer4.1.conv3\"\
+    ,\n        \"layer4.1.bn3\",\n        \"layer4.1.relu#2\",\n        \"layer4.2.conv1\",\n        \"layer4.2.bn1\",\n \
+    \       \"layer4.2.relu\",\n        \"layer4.2.conv2\",\n        \"layer4.2.bn2\",\n        \"layer4.2.relu#1\",\n   \
+    \     \"layer4.2.conv3\",\n        \"layer4.2.bn3\",\n        \"layer4.2.relu#2\"\n      ],\n      \"layers_count\": 19,\n\
+    \      \"method\": null,\n      \"name\": \"resnet50_slice_1\",\n      \"outbound_peers\": [\n        2\n      ],\n  \
+    \    \"path\": null,\n      \"slice_id\": 1,\n      \"steps_count\": 47,\n      \"trigger_type\": \"event\",\n      \"\
+    type\": \"worker\"\n    },\n    {\n      \"alloc_mb\": 128.0,\n      \"footprint_mb\": 7.82,\n      \"inbound_peers\"\
+    : [\n        1\n      ],\n      \"layers\": [\n        \"avgpool\",\n        \"fc\"\n      ],\n      \"layers_count\"\
+    : 2,\n      \"method\": null,\n      \"name\": \"resnet50_slice_2\",\n      \"outbound_peers\": [],\n      \"path\": null,\n\
+    \      \"slice_id\": 2,\n      \"steps_count\": 6,\n      \"trigger_type\": \"event\",\n      \"type\": \"worker\"\n \
+    \   }\n  ],\n  \"slices_count\": 3,\n  \"stats\": {\n    \"edges_merged\": 0,\n    \"nodes_folded\": 119,\n    \"rounds\"\
+    : 2\n  },\n  \"total_layers\": 158\n}"
+# file: 30-resnet50-slice-0.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resnet50-slice-0
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '0'
+    mopar.io/role: orchestrator
+    mopar.io/alloc-mb: '128'
+  annotations:
+    mopar.io/lambda-mb-per-vcpu: '1769'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      mopar.io/model: resnet50
+      mopar.io/slice-id: '0'
+  template:
+    metadata:
+      labels:
+        mopar.io/model: resnet50
+        mopar.io/slice-id: '0'
+        mopar.io/role: orchestrator
+        mopar.io/alloc-mb: '128'
+    spec:
+      containers:
+      - name: slice
+        image: harbor.example/mopar/slice-runner:0.1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: MOPAR_SLICE_ID
+          value: '0'
+        - name: MOPAR_OUT_PEERS
+          value: resnet50-slice-1.mopar-dev.svc:8080
+        - name: MOPAR_TRANSPORT
+          value: dual
+        - name: TORCH_HOME
+          value: /models
+        resources:
+          requests:
+            cpu: 1
+            memory: 56Mi
+          limits:
+            memory: 947Mi
+        volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+        - name: weights
+          mountPath: /models
+          readOnly: true
+        - name: activations
+          mountPath: /activations
+        - name: plan
+          mountPath: /app/plan
+          readOnly: true
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        command:
+        - python
+        - -m
+        - capsule.slice_server
+        args:
+        - --model
+        - resnet50
+        - --slice
+        - '0'
+        - --port
+        - '8080'
+        - --bind
+        - 0.0.0.0
+        - --plan
+        - /app/plan/resnet50_manifest.json
+        - --weights-dir
+        - /models/resnet50
+        - --activations-dir
+        - /tmp/act
+        - --log-dir
+        - /tmp/logs
+        - --device
+        - cpu
+        - --next-peer
+        - http://resnet50-slice-1.mopar-dev.svc:8080/invoke
+      volumes:
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
+      - name: weights
+        persistentVolumeClaim:
+          claimName: mopar-weights
+          readOnly: true
+      - name: activations
+        persistentVolumeClaim:
+          claimName: mopar-activations
+      - name: plan
+        configMap:
+          name: mopar-plan
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resnet50-slice-0
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '0'
+    mopar.io/role: orchestrator
+spec:
+  type: ClusterIP
+  selector:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '0'
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+# file: 30-resnet50-slice-1.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resnet50-slice-1
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '1'
+    mopar.io/role: worker
+    mopar.io/alloc-mb: '128'
+  annotations:
+    mopar.io/lambda-mb-per-vcpu: '1769'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      mopar.io/model: resnet50
+      mopar.io/slice-id: '1'
+  template:
+    metadata:
+      labels:
+        mopar.io/model: resnet50
+        mopar.io/slice-id: '1'
+        mopar.io/role: worker
+        mopar.io/alloc-mb: '128'
+    spec:
+      containers:
+      - name: slice
+        image: harbor.example/mopar/slice-runner:0.1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: MOPAR_SLICE_ID
+          value: '1'
+        - name: MOPAR_OUT_PEERS
+          value: resnet50-slice-2.mopar-dev.svc:8080
+        - name: MOPAR_TRANSPORT
+          value: dual
+        - name: TORCH_HOME
+          value: /models
+        resources:
+          requests:
+            cpu: 1
+            memory: 35Mi
+          limits:
+            memory: 947Mi
+        volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+        - name: weights
+          mountPath: /models
+          readOnly: true
+        - name: activations
+          mountPath: /activations
+        - name: plan
+          mountPath: /app/plan
+          readOnly: true
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        command:
+        - python
+        - -m
+        - capsule.slice_server
+        args:
+        - --model
+        - resnet50
+        - --slice
+        - '1'
+        - --port
+        - '8080'
+        - --bind
+        - 0.0.0.0
+        - --plan
+        - /app/plan/resnet50_manifest.json
+        - --weights-dir
+        - /models/resnet50
+        - --activations-dir
+        - /tmp/act
+        - --log-dir
+        - /tmp/logs
+        - --device
+        - cpu
+        - --next-peer
+        - http://resnet50-slice-2.mopar-dev.svc:8080/invoke
+      volumes:
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
+      - name: weights
+        persistentVolumeClaim:
+          claimName: mopar-weights
+          readOnly: true
+      - name: activations
+        persistentVolumeClaim:
+          claimName: mopar-activations
+      - name: plan
+        configMap:
+          name: mopar-plan
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resnet50-slice-1
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '1'
+    mopar.io/role: worker
+spec:
+  type: ClusterIP
+  selector:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '1'
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+# file: 30-resnet50-slice-2.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resnet50-slice-2
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '2'
+    mopar.io/role: worker
+    mopar.io/alloc-mb: '128'
+  annotations:
+    mopar.io/lambda-mb-per-vcpu: '1769'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      mopar.io/model: resnet50
+      mopar.io/slice-id: '2'
+  template:
+    metadata:
+      labels:
+        mopar.io/model: resnet50
+        mopar.io/slice-id: '2'
+        mopar.io/role: worker
+        mopar.io/alloc-mb: '128'
+    spec:
+      containers:
+      - name: slice
+        image: harbor.example/mopar/slice-runner:0.1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: MOPAR_SLICE_ID
+          value: '2'
+        - name: MOPAR_OUT_PEERS
+          value: ''
+        - name: MOPAR_TRANSPORT
+          value: dual
+        - name: TORCH_HOME
+          value: /models
+        resources:
+          requests:
+            cpu: 1
+            memory: 8Mi
+          limits:
+            memory: 947Mi
+        volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+        - name: weights
+          mountPath: /models
+          readOnly: true
+        - name: activations
+          mountPath: /activations
+        - name: plan
+          mountPath: /app/plan
+          readOnly: true
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        command:
+        - python
+        - -m
+        - capsule.slice_server
+        args:
+        - --model
+        - resnet50
+        - --slice
+        - '2'
+        - --port
+        - '8080'
+        - --bind
+        - 0.0.0.0
+        - --plan
+        - /app/plan/resnet50_manifest.json
+        - --weights-dir
+        - /models/resnet50
+        - --activations-dir
+        - /tmp/act
+        - --log-dir
+        - /tmp/logs
+        - --device
+        - cpu
+      volumes:
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
+      - name: weights
+        persistentVolumeClaim:
+          claimName: mopar-weights
+          readOnly: true
+      - name: activations
+        persistentVolumeClaim:
+          claimName: mopar-activations
+      - name: plan
+        configMap:
+          name: mopar-plan
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resnet50-slice-2
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '2'
+    mopar.io/role: worker
+spec:
+  type: ClusterIP
+  selector:
+    mopar.io/model: resnet50
+    mopar.io/slice-id: '2'
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+# file: 40-ingress.yaml
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: resnet50-ingress
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /predict
+        pathType: Prefix
+        backend:
+          service:
+            name: resnet50-slice-0
+            port:
+              number: 8080
+# file: 50-difftest-job.yaml
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mopar-resnet50-difftest
+  namespace: mopar-dev
+  labels:
+    mopar.io/model: resnet50
+    mopar.io/role: difftest
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        mopar.io/model: resnet50
+        mopar.io/role: difftest
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: difftest
+        image: harbor.example/mopar/difftest:0.1
+        env:
+        - name: MOPAR_ENDPOINT
+          value: resnet50-slice-0.mopar-dev.svc:8080
+        - name: MOPAR_MODEL
+          value: resnet50
+        - name: MOPAR_SLICES_COUNT
+          value: '3'
+        - name: MOPAR_DIFF_SAMPLES
+          value: '100'
+        - name: MOPAR_DIFF_TOLERANCE
+          value: '1e-4'
+        resources:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            memory: 1Gi
+        volumeMounts:
+        - name: activations
+          mountPath: /activations
+        - name: weights
+          mountPath: /models
+          readOnly: true
+      volumes:
+      - name: activations
+        persistentVolumeClaim:
+          claimName: mopar-activations
+      - name: weights
+        persistentVolumeClaim:
+          claimName: mopar-weights
